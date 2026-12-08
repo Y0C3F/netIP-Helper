@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>netIP-Helper — IP, Subnet, CIDR &amp; Port Intelligence Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="flex np-app-shell min-h-screen">
+  <!-- Royal-Navy Blue Sidebar -->
+  <aside class="np-sidebar">
+    <div class="flex items-center justify-between pr-4 mb-6">
+      <div class="np-brand-cutout">
+        <svg width="24" height="22" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+          <rect x="1" y="6" width="3.5" height="14" rx="1.75" fill="#0b4182"/>
+          <rect x="7" y="2" width="3.5" height="18" rx="1.75" fill="#1363b8"/>
+          <rect x="13" y="8" width="3.5" height="12" rx="1.75" fill="#0b4182"/>
+          <rect x="19" y="4" width="3.5" height="16" rx="1.75" fill="#0ea5e9"/>
+        </svg>
+        <span class="font-extrabold tracking-tight text-sm">netIP-Helper</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      </div>
+      <div class="text-[10px] text-white/70 font-mono text-right leading-tight">v1.0.0<br/>SUITE</div>
+    </div>
+
+    <nav class="px-4 space-y-1.5 flex-1">
+      <button class="np-nav-item active" data-view="pubanalyzer">
+        <span class="np-nav-icon-wrap"><i data-lucide="globe" class="w-4 h-4"></i></span>
+        <span>Public IP Analyzer</span>
+      </button>
+      <button class="np-nav-item" data-view="analyzer">
+        <span class="np-nav-icon-wrap"><i data-lucide="layers" class="w-4 h-4"></i></span>
+        <span>IP / Subnet Analyzer</span>
+      </button>
+      <button class="np-nav-item" data-view="cidrcalc">
+        <span class="np-nav-icon-wrap"><i data-lucide="calculator" class="w-4 h-4"></i></span>
+        <span>CIDR &amp; Subnet Calc</span>
+      </button>
+      <button class="np-nav-item" data-view="portinfo">
+        <span class="np-nav-icon-wrap"><i data-lucide="plug-zap" class="w-4 h-4"></i></span>
+        <span>Port Info &amp; Validator</span>
+      </button>
+      <button class="np-nav-item" data-view="overlap">
+        <span class="np-nav-icon-wrap"><i data-lucide="git-compare" class="w-4 h-4"></i></span>
+        <span>Membership &amp; Overlap</span>
+      </button>
+    </nav>
+
+    <div class="px-6 pt-4 mt-4 border-t border-white/15 text-xs text-white/75 flex items-center justify-between">
+      <span>RFC 1918 / 5952 / 6598</span>
+      <span class="px-2 py-0.5 rounded-full bg-white/15 text-white font-mono text-[10px]">CLIENT-SIDE</span>
+    </div>
+  </aside>
+
+  <!-- Main Ice-Slate Workspace -->
+  <div class="np-canvas">
+    <!-- Top Header -->
+    <header class="px-7 py-4 bg-white/75 backdrop-blur border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-[11px] font-bold tracking-wider uppercase text-blue-700">netIP-Helper SUITE</div>
+        <h1 id="np-view-title" class="text-xl font-extrabold text-slate-900 leading-tight">Public IP Analyzer</h1>
+        <p id="np-view-subtitle" class="text-xs text-slate-500">Multi-source IPinfo / OSINT Geolocation, ASN &amp; Threat Intelligence</p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="btn-open-history" class="np-btn-secondary">
+          <i data-lucide="history" class="w-4 h-4 text-blue-700"></i>
+          <span>Session History (<span id="np-history-count">0</span>)</span>
+        </button>
+        <div class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs font-semibold text-slate-700">
+          <span class="w-6 h-6 rounded-full bg-blue-700 text-white flex items-center justify-center text-[11px] font-bold">NH</span>
+          <span>NetOps Workspace</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 md:p-7 overflow-y-auto space-y-6">
+      <!-- Hero Banner (Matches Reference Aesthetic) -->
+      <div class="np-hero-banner flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1 max-w-2xl">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sky-100">Unified Network Engineering &amp; OSINT</div>
+          <div class="text-lg md:text-xl font-extrabold">Analyze Public IPs, Classify v4/v6 Subnets, Compute CIDR &amp; Validate Ports</div>
+          <p class="text-xs text-sky-100/90">All 5 tools run instantaneously in your browser with multi-source IPinfo/OSINT enrichment and zero external backend required.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-jump-view="pubanalyzer" class="px-3.5 py-1.5 rounded-full bg-white text-blue-800 font-bold text-xs shadow-sm hover:bg-sky-50">Public IP</button>
+          <button data-jump-view="analyzer" class="px-3.5 py-1.5 rounded-full bg-white/20 text-white font-semibold text-xs hover:bg-white/30">IP Classifier</button>
+          <button data-jump-view="cidrcalc" class="px-3.5 py-1.5 rounded-full bg-white/20 text-white font-semibold text-xs hover:bg-white/30">CIDR Calc</button>
+          <button data-jump-view="portinfo" class="px-3.5 py-1.5 rounded-full bg-white/20 text-white font-semibold text-xs hover:bg-white/30">Ports</button>
+          <button data-jump-view="overlap" class="px-3.5 py-1.5 rounded-full bg-white/20 text-white font-semibold text-xs hover:bg-white/30">Overlap</button>
+        </div>
+      </div>
+
+      <!-- 1. Public IP Analyzer -->
+      <section id="view-pubanalyzer" class="np-view active space-y-5">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="np-stat-card"><div class="text-xs text-slate-500">Total Tokens Parsed</div><div id="pub-stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div></div>
+          <div class="np-stat-card"><div class="text-xs text-slate-500">Unique Public IPs</div><div id="pub-stat-unique" class="text-2xl font-extrabold text-blue-700 mt-1">0</div></div>
+          <div class="np-stat-card"><div class="text-xs text-slate-500">Private / Filtered</div><div id="pub-stat-private" class="text-2xl font-extrabold text-amber-600 mt-1">0</div></div>
+          <div class="np-stat-card"><div class="text-xs text-slate-500">Investigation Status</div><div id="pub-stat-status" class="text-lg font-extrabold text-emerald-700 mt-1">Ready</div></div>
+        </div>
+
+        <div class="np-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Public IP Analyzer — IPinfo, ASN, rDNS &amp; OSINT</h2>
+              <p class="text-xs text-slate-500">Automatically extracts public IPs, filters private RFC 1918 ranges, queries IPinfo / ipwho.is / ipapi.co, and links to AbuseIPDB, VirusTotal, Shodan &amp; BGP.he.net.</p>
+            </div>
+            <label class="np-btn-secondary cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Import .txt / .csv</span>
+              <input id="pub-file-input" type="file" accept=".txt,.csv" class="hidden" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 space-y-1.5">
+              <label class="text-xs font-semibold text-slate-600">Public IP Addresses or Log Snippet</label>
+              <textarea id="pub-input" rows="4" class="np-input p-3 font-mono" data-sample="8.8.8.8, 1.1.1.1, 9.9.9.9, 208.67.222.222, 13.107.42.14, 10.0.0.1" placeholder="Enter public IP addresses or paste log text (e.g. 8.8.8.8, 1.1.1.1)...">8.8.8.8, 1.1.1.1, 9.9.9.9, 208.67.222.222, 13.107.42.14, 10.0.0.1</textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-slate-600">IPinfo.io API Token (Optional)</label>
+              <input id="pub-ipinfo-token" type="password" class="np-input px-3 py-2" placeholder="Optional — works without key" autocomplete="off" />
+              <p class="text-[11px] text-slate-500 leading-relaxed pt-1">Multi-provider fallback: <code>ipinfo.io</code> → <code>ipwho.is</code> → <code>ipapi.co</code> → built-in infrastructure DB.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button id="btn-pub-analyze" class="np-btn-primary"><i data-lucide="search" class="w-4 h-4"></i><span>Analyze Public IPs</span></button>
+            <button id="btn-pub-csv" class="np-btn-secondary"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export CSV</span></button>
+            <button id="btn-pub-copy" class="np-btn-secondary"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Report</span></button>
+            <button id="btn-pub-reset" class="np-btn-secondary">Reset</button>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="np-table">
+              <thead><tr><th>#</th><th>Public IP</th><th>Organization / ASN</th><th>Hostname / rDNS</th><th>Geolocation</th><th>OSINT Links</th></tr></thead>
+              <tbody id="pub-table-body"><tr><td colspan="6" class="text-center py-6 text-slate-400">Click "Analyze Public IPs" to enrich addresses.</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-600">Text Investigation Report</label>
+            <textarea id="pub-output" rows="5" readonly class="np-input p-3 font-mono text-xs"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. IP / Subnet Analyzer (v4/v6) -->
+      <section id="view-analyzer" class="np-view space-y-5">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="np-stat-card"><div class="text-xs text-slate-500">Total Analyzed</div><div id="ana-stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div></div>
+          <div class="np-stat-card"><div class="text-xs text-slate-500">Public Addresses</div><div id="ana-stat-public" class="text-2xl font-extrabold text-blue-700 mt-1">0</div></div>
+          <div class="np-stat-card"><div class="text-xs text-slate-500">Private Addresses</div><div id="ana-stat-private" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div></div>
+          <div class="np-stat-card"><div class="text-xs text-slate-500">Invalid Entries</div><div id="ana-stat-invalid" class="text-2xl font-extrabold text-rose-600 mt-1">0</div></div>
+        </div>
+
+        <div class="np-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">IP / Subnet Analyzer (IPv4 &amp; IPv6)</h2>
+              <p class="text-xs text-slate-500">Validates, normalizes (including RFC 5952 IPv6 compression), and classifies addresses as Public or Private (RFC 1918 / RFC 6598).</p>
+            </div>
+            <label class="np-btn-secondary cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Import .txt / .csv</span>
+              <input id="ana-file-input" type="file" accept=".txt,.csv" class="hidden" />
+            </label>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-600">IPv4 / IPv6 Addresses or Subnets (comma, semicolon, or newline separated)</label>
+            <textarea id="ana-input" rows="4" class="np-input p-3 font-mono" data-sample="192.168.1.1, 10.0.0.0/8, 100.64.10.5, 8.8.8.8, 2001:0db8:0000:0000:0000:0000:0000:0001, fe80::1/64" placeholder="Enter IPv4/IPv6 addresses or subnets...">192.168.1.1, 10.0.0.0/8, 100.64.10.5, 8.8.8.8, 2001:0db8:0000:0000:0000:0000:0000:0001, fe80::1/64</textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button id="btn-ana-run" class="np-btn-primary"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Analyze &amp; Classify</span></button>
+            <button id="btn-ana-csv" class="np-btn-secondary"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export CSV</span></button>
+            <button id="btn-ana-txt" class="np-btn-secondary"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Export TXT</span></button>
+            <button id="btn-ana-copy" class="np-btn-secondary"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Text</span></button>
+            <button id="btn-ana-reset" class="np-btn-secondary">Reset</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-slate-600">Structured Classification Table</label>
+              <div class="overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200">
+                <table class="np-table">
+                  <thead><tr><th>#</th><th>Input</th><th>Normalized</th><th>Ver</th><th>Type</th><th>Detail</th></tr></thead>
+                  <tbody id="ana-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-slate-600">Text Classification Report</label>
+              <textarea id="ana-output" rows="10" readonly class="np-input p-3 font-mono text-xs"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CIDR & Subnet Calculator -->
+      <section id="view-cidrcalc" class="np-view space-y-5">
+        <div class="np-card p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">CIDR &amp; Subnet Calculator (IPv4 &amp; IPv6)</h2>
+            <p class="text-xs text-slate-500">Computes exact Network Address, Broadcast, Subnet Mask, Wildcard Mask, Usable Host Range, and IPv6 RFC 5952 compression.</p>
+          </div>
+          <div class="flex flex-wrap gap-3 items-center">
+            <input id="cidr-input" class="np-input flex-1 min-w-[240px] px-3.5 py-2.5 font-mono" value="10.24.16.45/22" data-sample="10.24.16.45/22" placeholder="192.168.10.25/24 or 2001:db8::1/64" />
+            <button id="btn-cidr-calc" class="np-btn-primary"><i data-lucide="calculator" class="w-4 h-4"></i><span>Calculate Subnet</span></button>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="text-slate-500 py-1">Presets:</span>
+            <button class="np-btn-secondary" data-cidr-preset="10.24.16.45/22">10.24.16.45/22</button>
+            <button class="np-btn-secondary" data-cidr-preset="192.168.1.77/27">192.168.1.77/27</button>
+            <button class="np-btn-secondary" data-cidr-preset="172.16.40.1/20">172.16.40.1/20</button>
+            <button class="np-btn-secondary" data-cidr-preset="2001:0db8:0000:0000:0000:0000:0000:0001/64">IPv6 /64</button>
+          </div>
+          <div id="cidr-result"></div>
+        </div>
+      </section>
+
+      <!-- 4. Port Info & Validator -->
+      <section id="view-portinfo" class="np-view space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="np-card p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Port &amp; Port-Range Validator</h2>
+              <p class="text-xs text-slate-500">Validate single ports, ranges (<code>8080-8090</code>), and protocol expressions (<code>tcp/443</code>, <code>udp/53</code>).</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <input id="port-validate-input" class="np-input flex-1 px-3 py-2 font-mono" value="tcp/443, 22, udp/53, 8080-8090, 23, 3389, 70000" data-sample="tcp/443, 22, udp/53, 8080-8090, 23, 3389, 70000" placeholder="tcp/443, 22, 8000-8080, udp/53" />
+              <button id="btn-port-validate" class="np-btn-primary">Validate</button>
+            </div>
+            <div id="port-validate-result"></div>
+          </div>
+
+          <div class="np-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Well-Known Ports Database</h2>
+                <p class="text-xs text-slate-500">57 common network ports with protocol &amp; security risk profile.</p>
+              </div>
+              <button id="btn-port-show-all" class="np-btn-secondary">Show All</button>
+            </div>
+            <input id="port-search" class="np-input px-3 py-2" placeholder="Search by port number, service name, protocol, or description..." />
+            <div class="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-slate-200">
+              <table class="np-table">
+                <thead><tr><th>Port</th><th>Protocol</th><th>Service</th><th>Description</th><th>Risk</th></tr></thead>
+                <tbody id="port-db-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Membership & Overlap Check -->
+      <section id="view-overlap" class="np-view space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="np-card p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">IP Membership &amp; Two-Subnet Comparator</h2>
+              <p class="text-xs text-slate-500">Verify whether Address/Subnet A is contained inside or overlaps with Target Subnet B.</p>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-600">Address / Subnet A</label>
+                <input id="cmp-a" class="np-input px-3 py-2 font-mono mt-1" value="10.20.30.55/26" data-sample="10.20.30.55/26" placeholder="e.g. 10.20.30.55 or 10.20.30.0/26" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600">Target Subnet B</label>
+                <input id="cmp-b" class="np-input px-3 py-2 font-mono mt-1" value="10.20.30.0/24" data-sample="10.20.30.0/24" placeholder="e.g. 10.20.30.0/24" />
+              </div>
+              <button id="btn-cmp-run" class="np-btn-primary">Check Membership &amp; Compare</button>
+            </div>
+            <div id="cmp-result"></div>
+          </div>
+
+          <div class="np-card p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Batch Subnet Overlap Detector</h2>
+              <p class="text-xs text-slate-500">Detect all overlapping or contained CIDR pairs across a list of subnets.</p>
+            </div>
+            <textarea id="overlap-list" rows="4" class="np-input p-3 font-mono" data-sample="10.10.0.0/16, 10.10.25.0/24, 192.168.1.0/24, 172.16.5.0/24" placeholder="Enter CIDR subnets separated by comma or newline...">10.10.0.0/16, 10.10.25.0/24, 192.168.1.0/24, 172.16.5.0/24</textarea>
+            <button id="btn-overlap-run" class="np-btn-primary">Detect Subnet Overlaps</button>
+            <div id="overlap-result"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Session History Drawer -->
+  <div id="np-history-drawer" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md bg-white h-full shadow-2xl p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Session History</h3>
+          <p class="text-xs text-slate-500">Recent network calculations &amp; lookups</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-history" class="np-btn-secondary">Clear</button>
+          <button id="btn-close-history" class="np-circle-btn" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="np-history-list" class="flex-1 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="assets/js/ip-math.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
