@@ -565,6 +565,51 @@
     notifyToast(`Calculated ${res.normalizedCidr}`, "success");
   }
 
+  let lastV6Split = null;
+
+  function runIPv6Splitter() {
+    const baseInp = document.getElementById("v6-split-base")?.value.trim();
+    const tgt = Number(document.getElementById("v6-split-target")?.value || 64);
+    const out = document.getElementById("v6-split-result");
+    if (!baseInp || !out) return;
+
+    const res = IPMath.splitIPv6Prefix(baseInp, tgt, 64);
+    if (!res.valid) {
+      lastV6Split = null;
+      out.innerHTML = `<div class="np-alert np-alert-error">✕ ${esc(res.error)}</div>`;
+      return;
+    }
+    lastV6Split = res;
+
+    const rows = res.subnets
+      .map(
+        (s) => `
+        <tr>
+          <td class="font-mono text-slate-500">${s.index}</td>
+          <td><code>${esc(s.cidr)}</code></td>
+          <td class="font-mono text-xs text-slate-700">${esc(s.firstAddr)}</td>
+          <td class="font-mono text-xs text-slate-700">${esc(s.lastAddr)}</td>
+          <td class="font-mono text-[11px] text-slate-500">${esc(s.expanded)}</td>
+        </tr>`
+      )
+      .join("");
+
+    out.innerHTML = `
+      <div class="np-kv-grid mb-4">
+        <div class="np-kv-box"><span>Normalized Base Prefix</span><strong><code>${esc(res.baseCidr)}</code></strong></div>
+        <div class="np-kv-box"><span>Target Subnet Prefix</span><strong>/${res.targetPrefix}</strong></div>
+        <div class="np-kv-box"><span>Total /${res.targetPrefix} Subnets</span><strong>${Number(res.totalSubnets) <= 1e15 ? Number(res.totalSubnets).toLocaleString() : esc(res.totalSubnets)}</strong></div>
+        <div class="np-kv-box"><span>Displayed Preview</span><strong>First ${res.displayed} subnets (RFC 5952)</strong></div>
+      </div>
+      <div class="overflow-x-auto max-h-80 overflow-y-auto rounded-xl border border-slate-200">
+        <table class="np-table">
+          <thead><tr><th>#</th><th>Subnet CIDR</th><th>First Address</th><th>Last Address</th><th>Expanded</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    addHistory("IPv6 Splitter", `${res.baseCidr} → /${res.targetPrefix} (${res.totalSubnets} subnets)`);
+  }
+
   // ── 4. Port Info & Validator ───────────────────────────────────────────────
   function renderPortsTable(filter = "") {
     const tbody = document.getElementById("port-db-body");
@@ -777,6 +822,41 @@
       });
     });
 
+    // IPv6 Subnet Splitter
+    document.getElementById("btn-v6-split")?.addEventListener("click", runIPv6Splitter);
+    document.getElementById("v6-split-base")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runIPv6Splitter();
+    });
+    document.getElementById("v6-split-target")?.addEventListener("change", runIPv6Splitter);
+    document.querySelectorAll("[data-v6-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [base, tgt] = btn.dataset.v6Preset.split("|");
+        document.getElementById("v6-split-base").value = base;
+        document.getElementById("v6-split-target").value = tgt;
+        runIPv6Splitter();
+      });
+    });
+    document.getElementById("btn-v6-copy")?.addEventListener("click", () => {
+      if (!lastV6Split?.subnets?.length) return notifyToast("Run IPv6 splitter first", "error");
+      navigator.clipboard?.writeText(lastV6Split.subnets.map((s) => s.cidr).join("\n"));
+      notifyToast(`Copied ${lastV6Split.subnets.length} IPv6 subnets`, "success");
+    });
+    document.getElementById("btn-v6-csv")?.addEventListener("click", () => {
+      if (!lastV6Split?.subnets?.length) return notifyToast("Run IPv6 splitter first", "error");
+      const csv = ["Index,Subnet CIDR,First Address,Last Address,Expanded"]
+        .concat(lastV6Split.subnets.map((s) => `${s.index},"${s.cidr}","${s.firstAddr}","${s.lastAddr}","${s.expanded}"`))
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ipv6_split_${lastV6Split.srcPrefix}_to_${lastV6Split.targetPrefix}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
     // Port Info & Validator
     document.getElementById("btn-port-validate")?.addEventListener("click", runPortValidator);
     document.getElementById("port-search")?.addEventListener("input", (e) => renderPortsTable(e.target.value));
@@ -802,6 +882,7 @@
     // Initial render for default/instant views
     renderPortsTable("");
     runCIDRCalculator();
+    runIPv6Splitter();
     runPortValidator();
     renderHistory();
 

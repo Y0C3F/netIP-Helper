@@ -220,6 +220,40 @@
           </div>
           <div id="cidr-result"></div>
         </div>
+
+        <div class="np-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">IPv6 Subnet Splitter (/48 /56 → /64)</h2>
+              <p class="text-xs text-slate-500">Subdivide IPv6 allocations into uniform target prefixes with RFC 5952 canonical compression and exact 128-bit range bounds.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-v6-copy" class="np-btn-secondary"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Subnets</span></button>
+              <button id="btn-v6-csv" class="np-btn-secondary"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export CSV</span></button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 items-center">
+            <input id="v6-split-base" class="np-input flex-1 min-w-[240px] px-3.5 py-2.5 font-mono" value="2001:db8:abcd::/48" data-sample="2001:db8:abcd::/48" placeholder="2001:db8:abcd::/48" />
+            <select id="v6-split-target" class="np-input px-3 py-2.5 font-mono w-32">
+              <option value="52">/52</option>
+              <option value="56">/56</option>
+              <option value="60">/60</option>
+              <option value="64" selected>/64</option>
+              <option value="80">/80</option>
+              <option value="96">/96</option>
+              <option value="112">/112</option>
+              <option value="120">/120</option>
+            </select>
+            <button id="btn-v6-split" class="np-btn-primary"><i data-lucide="split" class="w-4 h-4"></i><span>Split IPv6 Prefix</span></button>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="text-slate-500 py-1">Presets:</span>
+            <button class="np-btn-secondary" data-v6-preset="2001:db8:abcd::/48|64">2001:db8:abcd::/48 → /64</button>
+            <button class="np-btn-secondary" data-v6-preset="2001:db8:1234:5600::/56|64">2001:db8:1234:5600::/56 → /64</button>
+            <button class="np-btn-secondary" data-v6-preset="fd00:10:20::/48|56">fd00:10:20::/48 → /56</button>
+          </div>
+          <div id="v6-split-result"></div>
+        </div>
       </section>
 
       <!-- 4. Port Info & Validator -->

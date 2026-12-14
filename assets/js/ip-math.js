@@ -455,4 +455,89 @@ const IPMath = {
       riskLevel: risky ? risky.risk : "standard",
     };
   },
+
+  compressIPv6FromBigInt(val) {
+    const hextets = [];
+    let tmp = val;
+    for (let i = 0; i < 8; i++) {
+      hextets.unshift(Number(tmp & 0xffffn));
+      tmp >>= 16n;
+    }
+    const expanded = hextets.map((n) => n.toString(16).padStart(4, "0").toLowerCase()).join(":");
+    const shortHextets = hextets.map((n) => n.toString(16).toLowerCase());
+    let bestStart = -1;
+    let bestLen = 0;
+    let curStart = -1;
+    let curLen = 0;
+    for (let i = 0; i < 8; i++) {
+      if (hextets[i] === 0) {
+        if (curStart === -1) { curStart = i; curLen = 1; }
+        else { curLen++; }
+        if (curLen > bestLen && curLen > 1) { bestLen = curLen; bestStart = curStart; }
+      } else {
+        curStart = -1;
+        curLen = 0;
+      }
+    }
+    let compressed = shortHextets.join(":");
+    if (bestStart !== -1) {
+      const before = shortHextets.slice(0, bestStart).join(":");
+      const after = shortHextets.slice(bestStart + bestLen).join(":");
+      compressed = `${before}::${after}`;
+    }
+    return { compressed, expanded };
+  },
+
+  splitIPv6Prefix(cidrInput, targetPrefix = 64, limit = 64) {
+    const raw = String(cidrInput || "").trim();
+    if (!raw.includes("/")) return { valid: false, error: "Include a base prefix length (e.g. 2001:db8:abcd::/48)" };
+    const v6 = this.parseIPv6(raw);
+    if (!v6.valid) return { valid: false, error: v6.error };
+    const srcPrefix = v6.prefix;
+    const tgtPrefix = Number(targetPrefix);
+    if (!Number.isInteger(tgtPrefix) || tgtPrefix <= srcPrefix || tgtPrefix > 128) {
+      return { valid: false, error: `Target prefix /${tgtPrefix} must be > /${srcPrefix} and <= /128` };
+    }
+
+    const hextetStrs = v6.expanded.split("/")[0].split(":");
+    let addrVal = 0n;
+    for (const h of hextetStrs) {
+      addrVal = (addrVal << 16n) | BigInt(parseInt(h, 16));
+    }
+    const allOnes = (1n << 128n) - 1n;
+    const hostBitsSrc = 128 - srcPrefix;
+    const baseMask = hostBitsSrc === 128 ? 0n : (allOnes << BigInt(hostBitsSrc)) & allOnes;
+    const baseNet = addrVal & baseMask;
+    const baseFormatted = this.compressIPv6FromBigInt(baseNet);
+
+    const subnetCount = 1n << BigInt(tgtPrefix - srcPrefix);
+    const step = 1n << BigInt(128 - tgtPrefix);
+    const countToGen = Number(subnetCount < BigInt(limit) ? subnetCount : BigInt(limit));
+
+    const subnets = [];
+    for (let i = 0; i < countToGen; i++) {
+      const netVal = baseNet + BigInt(i) * step;
+      const lastVal = netVal + step - 1n;
+      const netFmt = this.compressIPv6FromBigInt(netVal);
+      const lastFmt = this.compressIPv6FromBigInt(lastVal);
+      subnets.push({
+        index: i + 1,
+        cidr: `${netFmt.compressed}/${tgtPrefix}`,
+        network: netFmt.compressed,
+        firstAddr: netFmt.compressed,
+        lastAddr: lastFmt.compressed,
+        expanded: `${netFmt.expanded}/${tgtPrefix}`,
+      });
+    }
+
+    return {
+      valid: true,
+      baseCidr: `${baseFormatted.compressed}/${srcPrefix}`,
+      srcPrefix,
+      targetPrefix: tgtPrefix,
+      totalSubnets: subnetCount.toString(),
+      displayed: subnets.length,
+      subnets,
+    };
+  },
 };
