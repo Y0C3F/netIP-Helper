@@ -54,6 +54,9 @@ python -m http.server 8765 --bind 127.0.0.1
 
 Open **http://127.0.0.1:8765** in your browser (or open `index.html` directly).
 
+### Keyboard Shortcuts
+- `1`–`5`: Switch directly between the 5 network engineering modules (`Public IP`, `IP Classifier`, `CIDR Calc`, `Port Validator`, `Overlap Matrix`).
+
 ---
 
 ## Contributing & Governance

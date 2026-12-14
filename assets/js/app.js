@@ -804,5 +804,17 @@
     runCIDRCalculator();
     runPortValidator();
     renderHistory();
+
+    // Keyboard shortcuts (1-5) to switch network engineering modules
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const idx = parseInt(e.key, 10);
+      if (idx >= 1 && idx <= 5) {
+        const btns = document.querySelectorAll(".np-nav-item[data-view]");
+        const target = btns[idx - 1];
+        if (target?.dataset.view) switchView(target.dataset.view);
+      }
+    });
   });
 })();
