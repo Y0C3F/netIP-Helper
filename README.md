@@ -4,6 +4,7 @@
 [![Architecture](https://img.shields.io/badge/Architecture-100%25_Client--Side-0ea5e9?style=for-the-badge)](index.html)
 [![Standards](https://img.shields.io/badge/RFC-1918_%7C_5952_%7C_6598-10b981?style=for-the-badge)](index.html)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0ea5e9?style=for-the-badge)](https://y0c3f.github.io/netIP-Helper/)
 
 **netIP-Helper** is a fast, zero-backend **Network Engineering, Subnetting & IP OSINT Intelligence Suite** built for network architects, firewall auditors, and SOC analysts. Every calculation runs **100% client-side** in your browser with automatic sample clearing on focus, CSV/JSON/clipboard exports, and multi-source public IP enrichment.
 
